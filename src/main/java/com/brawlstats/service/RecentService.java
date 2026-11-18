@@ -1,0 +1,71 @@
+package com.brawlstats.service;
+
+import com.brawlstats.model.Player;
+import com.brawlstats.repository.PlayerRepository;
+import com.brawlstats.repository.UserRepository;
+import com.brawlstats.util.Sessions;
+import com.brawlstats.util.Tags;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+
+
+public class RecentService {
+    private static final String COOKIE = "recent";
+    private static final int MAX = 12;
+
+    private final UserRepository users = new UserRepository();
+    private final PlayerRepository players = new PlayerRepository();
+
+    public void record(HttpServletRequest req, HttpServletResponse resp, String tag) {
+        Long uid = Sessions.userId(req);
+        if (uid != null) {
+            users.userCheckedPlayer(uid, tag);
+            return;
+        }
+        LinkedHashSet<String> tags = new LinkedHashSet<>();
+        tags.add(tag);
+        tags.addAll(readCookie(req));
+        writeCookie(req, resp, tags.stream().limit(MAX).toList());
+    }
+
+    public List<Player> list(HttpServletRequest req) {
+        Long uid = Sessions.userId(req);
+        List<String> tags = uid != null ? users.listTags(uid, MAX) : readCookie(req);
+        return players.findByTags(tags);
+    }
+
+
+
+    public void mergeCookieIntoAccount(HttpServletRequest req, long userId) {
+        for (String tag : readCookie(req)) users.addIfPlayerExists(userId, tag);
+    }
+
+    private List<String> readCookie(HttpServletRequest req) {
+        List<String> tags = new ArrayList<>();
+        Cookie[] cookies = req.getCookies();
+        if (cookies == null) return tags;
+        for (Cookie c : cookies) {
+            if (COOKIE.equals(c.getName()) && c.getValue() != null) {
+                for (String part : c.getValue().split("-")) {
+                    if (Tags.isValid(part) && !tags.contains(part)) tags.add(part);
+                }
+            }
+        }
+        return tags;
+    }
+
+    private void writeCookie(HttpServletRequest req, HttpServletResponse resp, List<String> tags) {
+        Cookie c = new Cookie(COOKIE, String.join("-", tags));
+        String ctx = req.getContextPath();
+        c.setPath(ctx.isEmpty() ? "/" : ctx);
+        c.setHttpOnly(true);
+        c.setMaxAge(tags.isEmpty() ? 0 : 30 * 24 * 3600);
+        resp.addCookie(c);
+    }
+
+}

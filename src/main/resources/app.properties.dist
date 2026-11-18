@@ -1,0 +1,7 @@
+db.url=jdbc:postgresql://localhost:5432/brawlstars
+db.username=postgres
+db.password=
+
+brawl.token=
+brawl.base-url=https://api.brawlstars.com/v1
+brawl.min-interval-ms=250
