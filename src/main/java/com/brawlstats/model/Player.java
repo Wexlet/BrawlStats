@@ -14,6 +14,8 @@ public class Player {
     private LocalDateTime lastBattleCheck;
     private LocalDateTime lastVisit;
 
+    private String note;
+
     public Player() {
     }
 
@@ -42,7 +44,9 @@ public class Player {
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public LocalDateTime getLastBattleCheck() { return lastBattleCheck; }
     public LocalDateTime getLastVisit() { return lastVisit; }
+    public String getNote() { return note; }
 
+    public void setNote(String note) { this.note = note; }
     public void setTag(String tag) { this.tag = tag; }
     public void setName(String name) { this.name = name; }
     public void setTrophies(int trophies) { this.trophies = trophies; }

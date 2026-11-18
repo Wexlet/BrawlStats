@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-
+import java.util.Map;
 
 public class RecentService {
     private static final String COOKIE = "recent";
@@ -36,10 +36,32 @@ public class RecentService {
     public List<Player> list(HttpServletRequest req) {
         Long uid = Sessions.userId(req);
         List<String> tags = uid != null ? users.listTags(uid, MAX) : readCookie(req);
-        return players.findByTags(tags);
+        List<Player> result = players.findByTags(tags);
+
+        if (uid != null && !result.isEmpty()) {
+            Map<String, String> notes = users.notesByTags(uid,
+                    result.stream().map(Player::getTag).toList());
+            for (Player p : result) {
+                p.setNote(notes.get(p.getTag()));
+            }
+        }
+        return result;
     }
 
+    public void remove(HttpServletRequest req, HttpServletResponse resp, String tag) {
+        Long uid = Sessions.userId(req);
+        if (uid != null) {
+            users.removePlayer(uid, tag);
+            return;
+        }
+        List<String> tags = new ArrayList<>(readCookie(req));
+        tags.remove(tag);
+        writeCookie(req, resp, tags);
+    }
 
+    public void updateNote(long userId, String tag, String note) {
+        users.updateNote(userId, tag, note);
+    }
 
     public void mergeCookieIntoAccount(HttpServletRequest req, long userId) {
         for (String tag : readCookie(req)) users.addIfPlayerExists(userId, tag);
@@ -67,5 +89,4 @@ public class RecentService {
         c.setMaxAge(tags.isEmpty() ? 0 : 30 * 24 * 3600);
         resp.addCookie(c);
     }
-
 }

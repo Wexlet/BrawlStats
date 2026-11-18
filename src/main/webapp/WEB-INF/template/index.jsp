@@ -42,13 +42,29 @@
                     <c:forEach items="${recentPlayers}" var="p">
                         <a class="card" href="player?tag=${p.tag}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;">
                             <img class="avatar"
-                                src="https://cdn.brawlify.com/profile-icons/regular/${p.iconId}.png"
-                                alt="${p.name}">
+                                 src="https://cdn.brawlify.com/profile-icons/regular/${p.iconId}.png"
+                                 alt="${p.name}">
                             <div>
                                 <div><b>${p.name}</b></div>
                                 <div class="muted">#${p.tag}</div>
+                                <c:if test="${not empty p.note}">
+                                    <div class="muted" style="font-style:italic;">${p.note}</div>
+                                </c:if>
                             </div>
                         </a>
+
+                        <c:if test="${loggedIn}">
+                            <form action="note" method="post">
+                                <input type="hidden" name="tag" value="${p.tag}">
+                                <input class="input" name="note" value="${p.note != null ? p.note : ''}"
+                                       placeholder="Заметка" maxlength="200">
+                                <button class="btn btn-ghost">Сохранить</button>
+                            </form>
+                            <form action="delete-player" method="post">
+                                <input type="hidden" name="tag" value="${p.tag}">
+                                <button class="btn" title="Удалить из отслеживаемых">Удалить</button>
+                            </form>
+                        </c:if>
                     </c:forEach>
                 </c:otherwise>
             </c:choose>
