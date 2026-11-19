@@ -15,8 +15,17 @@ import java.util.Map;
 
 @WebServlet("/api/battles")
 public class BattlesServlet extends ApiServlet {
-    private final BattleRepository battles = new BattleRepository();
-    private final PlayerRepository players = new PlayerRepository();
+    private BattleRepository battles;
+    private PlayerRepository players;
+
+    @Override
+    public void init() {
+        battles = (BattleRepository) getServletContext().getAttribute("battleRepository");
+        players = (PlayerRepository) getServletContext().getAttribute("playerRepository");
+        if (battles == null || players == null) {
+            throw new IllegalStateException("Репозитории не зарегистрированы в AppInitializer");
+        }
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -26,15 +35,7 @@ public class BattlesServlet extends ApiServlet {
                 throw new AppException(404, "PLAYER_NOT_FOUND", "Игрок не найден");
             }
             int limit = intParam(req, "limit", 200, 1, 1000);
-
-            BattleFilter filter = new BattleFilter(
-                    List.of(),
-                    List.of(),
-                    List.of(),
-                    null,
-                    limit
-            );
-
+            BattleFilter filter = new BattleFilter(List.of(), List.of(), List.of(), null, limit);
             return Map.of("battles", battles.find(tag, filter));
         });
     }

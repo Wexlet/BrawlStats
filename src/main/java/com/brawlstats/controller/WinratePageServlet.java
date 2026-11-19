@@ -1,7 +1,6 @@
 package com.brawlstats.controller;
 
 import com.brawlstats.exception.AppException;
-import com.brawlstats.repository.BattleRepository;
 import com.brawlstats.repository.PlayerRepository;
 import com.brawlstats.util.Tags;
 import jakarta.servlet.ServletException;
@@ -14,8 +13,13 @@ import java.io.IOException;
 
 @WebServlet("/winrate")
 public class WinratePageServlet extends HttpServlet {
-    private final BattleRepository battles = new BattleRepository();
-    private final PlayerRepository players = new PlayerRepository();
+    private PlayerRepository players;
+
+    @Override
+    public void init() {
+        players = (PlayerRepository) getServletContext().getAttribute("playerRepository");
+        if (players == null) throw new IllegalStateException("playerRepository не зарегистрирован");
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

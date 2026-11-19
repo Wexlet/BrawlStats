@@ -18,8 +18,13 @@ public class RecentService {
     private static final String COOKIE = "recent";
     private static final int MAX = 12;
 
-    private final UserRepository users = new UserRepository();
-    private final PlayerRepository players = new PlayerRepository();
+    private final UserRepository users;
+    private final PlayerRepository players;
+
+    public RecentService(UserRepository users, PlayerRepository players) {
+        this.users = users;
+        this.players = players;
+    }
 
     public void record(HttpServletRequest req, HttpServletResponse resp, String tag) {
         Long uid = Sessions.userId(req);

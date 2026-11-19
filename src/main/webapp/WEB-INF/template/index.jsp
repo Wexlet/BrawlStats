@@ -5,19 +5,23 @@
 <head>
     <meta charset="UTF-8">
     <title>BrawlStats</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="index">Brawl<span>Stats</span></a>
+    <a href="${pageContext.request.contextPath}/index">Brawl<span>Stats</span></a>
     <nav>
         <c:choose>
             <c:when test="${loggedIn}">
                 <span class="muted">${username}</span>
-                <form action="logout" method="post"><button class="btn btn-ghost">Выйти</button></form>
+                <form action="${pageContext.request.contextPath}/logout" method="post">
+                    <button class="btn btn-ghost">Выйти</button>
+                </form>
             </c:when>
-            <c:otherwise><a class="btn btn-ghost" href="auth">Войти</a></c:otherwise>
+            <c:otherwise>
+                <a class="btn btn-ghost" href="${pageContext.request.contextPath}/auth">Войти</a>
+            </c:otherwise>
         </c:choose>
     </nav>
 </div>
@@ -25,7 +29,7 @@
 <main class="container">
     <section>
         <h1>Поиск игрока по тегу</h1>
-        <form action="player" method="get">
+        <form action="${pageContext.request.contextPath}/player" method="get">
             <div class="grid" style="grid-template-columns: 1fr auto;">
                 <input class="input" name="tag" placeholder="#ТЕГ" required>
                 <button class="btn">Найти</button>
@@ -40,7 +44,9 @@
                 <c:when test="${empty recentPlayers}"><p class="muted">Пока пусто.</p></c:when>
                 <c:otherwise>
                     <c:forEach items="${recentPlayers}" var="p">
-                        <a class="card" href="player?tag=${p.tag}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;">
+                        <a class="card"
+                           href="${pageContext.request.contextPath}/player?tag=${p.tag}"
+                           style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;">
                             <img class="avatar"
                                  src="https://cdn.brawlify.com/profile-icons/regular/${p.iconId}.png"
                                  alt="${p.name}">
@@ -54,13 +60,14 @@
                         </a>
 
                         <c:if test="${loggedIn}">
-                            <form action="note" method="post">
+                            <form action="${pageContext.request.contextPath}/note" method="post">
                                 <input type="hidden" name="tag" value="${p.tag}">
-                                <input class="input" name="note" value="${p.note != null ? p.note : ''}"
+                                <input class="input" name="note"
+                                       value="${p.note != null ? p.note : ''}"
                                        placeholder="Заметка" maxlength="200">
                                 <button class="btn btn-ghost">Сохранить</button>
                             </form>
-                            <form action="delete-player" method="post">
+                            <form action="${pageContext.request.contextPath}/delete-player" method="post">
                                 <input type="hidden" name="tag" value="${p.tag}">
                                 <button class="btn" title="Удалить из отслеживаемых">Удалить</button>
                             </form>

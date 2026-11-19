@@ -5,14 +5,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Винрейт — BrawlStats</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 
-<div class="topbar"><a href="index">Brawl<span>Stats</span></a></div>
+<div class="topbar">
+    <a href="${pageContext.request.contextPath}/index">Brawl<span>Stats</span></a>
+</div>
 
 <main class="container">
-    <a class="back" href="player?tag=${tag}">← К игроку</a>
+    <a class="back" href="${pageContext.request.contextPath}/player?tag=${tag}">← К игроку</a>
     <h1>Винрейт: ${playerName}</h1>
 
     <c:if test="${not empty error}"><div class="alert">${error}</div></c:if>
@@ -39,7 +41,7 @@
 </main>
 
 <script>window.PLAYER_TAG = '${tag}';</script>
-<script src="js/winrate-page.js"></script>
+<script src="${pageContext.request.contextPath}/js/winrate-page.js"></script>
 
 </body>
 </html>

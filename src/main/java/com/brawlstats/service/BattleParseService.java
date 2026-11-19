@@ -4,15 +4,14 @@ import com.brawlstats.model.PlayerBattle;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class BattleParser {
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSS'Z'");
+public final class BattleParseService {
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSS");
 
-    private BattleParser() {}
+    private BattleParseService() {}
 
     public static List<PlayerBattle> parse(String tag, JsonNode items) {
         List<PlayerBattle> out = new ArrayList<>();
@@ -46,7 +45,7 @@ public final class BattleParser {
         String brawlerName = null;
         if (me != null) {
             JsonNode br = me.path("brawler");
-            if (br.isMissingNode() && me.path("brawlers").isArray() && me.path("brawlers").size() > 0) {
+            if (br.isMissingNode() && me.path("brawlers").isArray() && !me.path("brawlers").isEmpty()) {
                 br = me.path("brawlers").get(0);
             }
             brawlerId = intOrNull(br, "id");

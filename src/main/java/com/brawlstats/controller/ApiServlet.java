@@ -6,17 +6,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 
 public abstract class ApiServlet extends HttpServlet {
-    private static final Logger LOG = Logger.getLogger(ApiServlet.class.getName());
+    private static final Logger LOG = LogManager.getLogger(ApiServlet.class);
 
     @FunctionalInterface
     protected interface Handler {
@@ -36,7 +35,7 @@ public abstract class ApiServlet extends HttpServlet {
             status = e.getStatus();
             body = Map.of("error", Map.of("code", e.getCode(), "message", e.getMessage()));
         } catch (Exception e) {
-            LOG.log(Level.SEVERE, "Необработанная ошибка", e);
+            LOG.error("Необработанная ошибка", e);
             status = 500;
             body = Map.of("error", Map.of("code", "INTERNAL", "message", "Внутренняя ошибка сервера"));
         }

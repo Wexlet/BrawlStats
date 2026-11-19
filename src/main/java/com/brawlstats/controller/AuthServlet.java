@@ -4,58 +4,54 @@ import com.brawlstats.exception.AppException;
 import com.brawlstats.model.User;
 import com.brawlstats.service.AuthService;
 import com.brawlstats.service.RecentService;
-import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.Map;
 
-@WebServlet("/api/auth/*")
-public class AuthServlet extends ApiServlet {
-    private final AuthService auth = new AuthService();
-    private final RecentService recent = new RecentService();
+@WebServlet("/auth")
+public class AuthServlet extends HttpServlet {
+    private AuthService auth;
+    private RecentService recent;
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        respond(resp, () -> {
-            if (!"/me".equals(req.getPathInfo())) throw new AppException(404, "NOT_FOUND", "Не найдено");
-            HttpSession s = req.getSession(false);
-            if (s != null && s.getAttribute("userId") != null) {
-                return Map.of("loggedIn", true, "username", String.valueOf(s.getAttribute("username")));
-            }
-            return Map.of("loggedIn", false);
-        });
+    public void init() {
+        auth = (AuthService) getServletContext().getAttribute("authService");
+        recent = (RecentService) getServletContext().getAttribute("recentService");
+        if (auth == null || recent == null) {
+            throw new IllegalStateException("Сервисы не зарегистрированы в AppInitializer");
+        }
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String mode = req.getParameter("mode");
+        req.setAttribute("mode", "register".equals(mode) ? "register" : "login");
+        Object err = req.getSession().getAttribute("authError");
+        if (err != null) {
+            req.setAttribute("error", err.toString());
+            req.getSession().removeAttribute("authError");
+        }
+        req.getRequestDispatcher("/WEB-INF/template/auth.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        respond(resp, () -> {
-            String path = req.getPathInfo() == null ? "" : req.getPathInfo();
-            switch (path) {
-                case "/register": {
-                    JsonNode body = readJson(req);
-                    User u = auth.register(body.path("username").asText(""), body.path("password").asText(""));
-                    startSession(req, u);
-                    return Map.of("ok", true, "username", u.getUsername());
-                }
-                case "/login": {
-                    JsonNode body = readJson(req);
-                    User u = auth.login(body.path("username").asText(""), body.path("password").asText(""));
-                    startSession(req, u);
-                    return Map.of("ok", true, "username", u.getUsername());
-                }
-                case "/logout": {
-                    HttpSession s = req.getSession(false);
-                    if (s != null) s.invalidate();
-                    return Map.of("ok", true);
-                }
-                default:
-                    throw new AppException(404, "NOT_FOUND", "Не найдено");
-            }
-        });
+        boolean register = "register".equals(req.getParameter("mode"));
+        try {
+            User u = register
+                    ? auth.register(req.getParameter("username"), req.getParameter("password"))
+                    : auth.login(req.getParameter("username"), req.getParameter("password"));
+            startSession(req, u);
+            resp.sendRedirect(req.getContextPath() + "/index");
+        } catch (AppException e) {
+            req.getSession(true).setAttribute("authError", e.getMessage());
+            resp.sendRedirect(req.getContextPath() + "/auth?mode=" + (register ? "register" : "login"));
+        }
     }
 
     private void startSession(HttpServletRequest req, User u) {

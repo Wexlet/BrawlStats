@@ -4,38 +4,36 @@ import com.brawlstats.exception.AppException;
 import com.brawlstats.model.Player;
 import com.brawlstats.repository.BattleRepository;
 import com.brawlstats.repository.PlayerRepository;
-
 import com.brawlstats.util.IpLimiter;
 import com.fasterxml.jackson.databind.JsonNode;
-
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class PlayerService {
-    private static final Logger LOG = Logger.getLogger(PlayerService.class.getName());
-    private static final PlayerService playerService = new PlayerService();
-    public static PlayerService get() { return playerService; }
+    private static final Logger LOG = LogManager.getLogger(PlayerService.class);
 
-    private final PlayerRepository players = new PlayerRepository();
-    private final BattleRepository battles = new BattleRepository();
-    private final BrawlApiService api = BrawlApiService.get();
+    private final PlayerRepository players;
+    private final BattleRepository battles;
+    private final BrawlApiService api;
     private final IpLimiter newPlayerLimiter = new IpLimiter(10, 60_000);
     private final Object[] locks = new Object[64];
 
-    private PlayerService() {
+    public PlayerService(PlayerRepository players, BattleRepository battles, BrawlApiService api) {
+        this.players = players;
+        this.battles = battles;
+        this.api = api;
         for (int i = 0; i < locks.length; i++) locks[i] = new Object();
     }
 
-    /** Из БД; если там нет — из Brawl API (с сохранением профиля и боёв). */
     public Player getOrFetch(String tag, String clientIp) {
         Optional<Player> found = players.findByTag(tag);
         if (found.isPresent()) return found.get();
 
         if (!newPlayerLimiter.tryAcquire(clientIp)) {
             throw new AppException(429, "TOO_MANY_REQUESTS",
-                    "Слишком много поисков новых игроков. Подождите минуту.");
+                    "Слишком много поисков новых игроков");
         }
 
         synchronized (locks[Math.floorMod(tag.hashCode(), locks.length)]) {
@@ -47,7 +45,7 @@ public class PlayerService {
             try {
                 importBattles(tag);
             } catch (AppException e) {
-                LOG.log(Level.WARNING, "Не удалось получить журнал боёв для #" + tag + ": " + e.getMessage());
+                LOG.warn("Не удалось получить историю боёв для #{}: {}", tag, e.getMessage());
             }
             return players.findByTag(tag).orElse(fresh);
         }
@@ -68,7 +66,7 @@ public class PlayerService {
 
     private void importBattles(String tag) {
         JsonNode items = api.fetchBattleLog(tag);
-        battles.saveAll(tag, BattleParser.parse(tag, items));
+        battles.saveAll(tag, BattleParseService.parse(tag, items));
         players.markBattleCheck(tag);
     }
 

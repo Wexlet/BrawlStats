@@ -12,12 +12,20 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 @WebServlet("/api/winrate/*")
 public class WinrateServlet extends ApiServlet {
-    private final BattleRepository battles = new BattleRepository();
-    private final PlayerRepository players = new PlayerRepository();
+    private BattleRepository battles;
+    private PlayerRepository players;
+
+    @Override
+    public void init() {
+        battles = (BattleRepository) getServletContext().getAttribute("battleRepository");
+        players = (PlayerRepository) getServletContext().getAttribute("playerRepository");
+        if (battles == null || players == null) {
+            throw new IllegalStateException("Репозитории не зарегистрированы в AppInitializer");
+        }
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {

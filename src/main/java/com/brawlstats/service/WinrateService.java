@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-
 public final class WinrateService {
     private WinrateService() {}
 
@@ -21,7 +20,7 @@ public final class WinrateService {
         Map<Integer, Integer> placesDuo = new TreeMap<>();
 
         for (PlayerBattle b : battles) {
-            int outcome; // 1 победа, 0 поражение, 2 ничья, -1 не учитываем
+            int outcome;
             if (b.getPlace() != null) {
                 hasShowdown = true;
                 boolean duo = b.getMode().toLowerCase(Locale.ROOT).startsWith("duo");
@@ -61,7 +60,7 @@ public final class WinrateService {
     }
 
     private static void tally(Map<String, int[]> map, String key, int outcome) {
-        int[] a = map.computeIfAbsent(key, k -> new int[2]); // [игр, побед]
+        int[] a = map.computeIfAbsent(key, k -> new int[2]);
         a[0]++;
         if (outcome == 1) a[1]++;
     }

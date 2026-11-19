@@ -12,7 +12,13 @@ import java.io.IOException;
 
 @WebServlet({"", "/index"})
 public class IndexPageServlet extends HttpServlet {
-    private final RecentService recent = new RecentService();
+    private RecentService recent;
+
+    @Override
+    public void init() {
+        recent = (RecentService) getServletContext().getAttribute("recentService");
+        if (recent == null) throw new IllegalStateException("recentService не зарегистрирован");
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

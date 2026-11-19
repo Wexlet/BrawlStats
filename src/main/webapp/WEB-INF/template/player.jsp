@@ -4,35 +4,37 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>${player.name} — BrawlStats</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title><c:out value="${not empty player ? player.name : 'Игрок'}"/> — BrawlStats</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
-<div class="topbar"><a href="index">Brawl<span>Stats</span></a></div>
+<div class="topbar">
+    <a href="${pageContext.request.contextPath}/index">Brawl<span>Stats</span></a>
+</div>
 
 <main class="container">
-    <a class="back" href="index">← На главную</a>
+    <a class="back" href="${pageContext.request.contextPath}/index">← На главную</a>
 
     <c:if test="${not empty error}"><div class="alert">${error}</div></c:if>
 
     <c:if test="${not empty player}">
         <div class="card" style="display:flex;gap:16px;align-items:center;">
             <img class="avatar"
-                  src="https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png"
-                      alt="${player.name}">
+                 src="https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png"
+                 alt="${player.name}">
             <div style="flex:1;">
                 <h1 style="margin:0;">${player.name}</h1>
                 <div class="muted">#${player.tag} · ${player.clubName != null ? player.clubName : 'без клуба'}</div>
             </div>
             <div style="display:flex; gap: 8px;">
-                            <form action="player/refresh" method="post" style="margin:0;">
-                                <input type="hidden" name="tag" value="${player.tag}">
-                                <button class="btn btn-ghost" title="Запросить свежие данные из Brawl API">Обновить</button>
-                            </form>
-                            <a class="btn" href="winrate?tag=${player.tag}">Винрейт</a>
-                        </div>
+                <form action="${pageContext.request.contextPath}/player/refresh" method="post" style="margin:0;">
+                    <input type="hidden" name="tag" value="${player.tag}">
+                    <button class="btn btn-ghost" title="Запросить свежие данные из Brawl API">Обновить</button>
+                </form>
+                <a class="btn" href="${pageContext.request.contextPath}/winrate?tag=${player.tag}">Винрейт</a>
+            </div>
         </div>
 
         <section class="grid" style="grid-template-columns: repeat(2,1fr);">
@@ -60,14 +62,14 @@
                 </table>
             </div>
         </section>
+
+        <script>
+            window.PLAYER_TAG = '${player.tag}';
+            window.PLAYER_TROPHIES = ${player.trophies};
+        </script>
+        <script src="${pageContext.request.contextPath}/js/player-charts.js"></script>
     </c:if>
 </main>
-
-<script>
-    window.PLAYER_TAG = '${player.tag}';
-    window.PLAYER_TROPHIES = '${player.trophies}';
-</script>
-<script src="js/player-charts.js"></script>
 
 </body>
 </html>

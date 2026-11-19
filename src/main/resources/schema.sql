@@ -1,13 +1,13 @@
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(30) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username_lower ON users (LOWER(username));
+CREATE UNIQUE INDEX ON users (LOWER(username));
 
-CREATE TABLE IF NOT EXISTS players (
+CREATE TABLE players (
     tag VARCHAR(20) PRIMARY KEY,
     name VARCHAR(100),
     trophies INTEGER NOT NULL DEFAULT 0,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS players (
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS player_battles (
+CREATE TABLE player_battles (
     id BIGSERIAL PRIMARY KEY,
     player_tag VARCHAR(20) NOT NULL REFERENCES players(tag) ON DELETE CASCADE,
     battle_time TIMESTAMP NOT NULL,
@@ -38,9 +38,9 @@ CREATE TABLE IF NOT EXISTS player_battles (
     UNIQUE (player_tag, battle_time)
 );
 
-CREATE INDEX IF NOT EXISTS idx_battles_player_time ON player_battles (player_tag, battle_time DESC);
+CREATE INDEX idx_battles_player_time ON player_battles (player_tag, battle_time DESC);
 
-CREATE TABLE IF NOT EXISTS user_players (
+CREATE TABLE user_players (
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     player_tag VARCHAR(20) NOT NULL REFERENCES players(tag) ON DELETE CASCADE,
     added_at TIMESTAMP NOT NULL DEFAULT NOW(),

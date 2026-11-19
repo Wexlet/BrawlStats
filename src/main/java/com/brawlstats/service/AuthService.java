@@ -8,11 +8,16 @@ import com.brawlstats.util.Passwords;
 import java.util.regex.Pattern;
 
 public class AuthService {
-    private static final Pattern username = Pattern.compile("[A-Za-z0-9]{3,20}");
-    private final UserRepository users = new UserRepository();
+    private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9]{3,20}");
+
+    private final UserRepository users;
+
+    public AuthService(UserRepository users) {
+        this.users = users;
+    }
 
     public User register(String username, String password) {
-        if (username == null || !AuthService.username.matcher(username).matches()) {
+        if (username == null || !USERNAME.matcher(username).matches()) {
             throw new AppException(400, "BAD_USERNAME", "Логин от 3 до 20 символов, только буквы и цифры");
         }
         if (password == null || password.length() < 3 || password.length() > 20) {

@@ -1,5 +1,6 @@
 package com.brawlstats.controller;
 
+import com.brawlstats.exception.AppException;
 import com.brawlstats.service.RecentService;
 import com.brawlstats.util.Sessions;
 import com.brawlstats.util.Tags;
@@ -12,18 +13,23 @@ import java.io.IOException;
 
 @WebServlet("/note")
 public class NoteServlet extends HttpServlet {
-    private final RecentService recent = new RecentService();
+    private RecentService recent;
+
+    @Override
+    public void init() {
+        recent = (RecentService) getServletContext().getAttribute("recentService");
+        if (recent == null) throw new IllegalStateException("recentService не зарегистрирован");
+    }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Long userId = Sessions.userId(req);
-        String note = req.getParameter("note");
-        try {
-            String tag = Tags.normalize(req.getParameter("tag"));
-            if (userId != null && Tags.isValid(tag)) {
-                recent.updateNote(userId, tag, note);
+        if (userId != null) {
+            try {
+                String tag = Tags.normalize(req.getParameter("tag"));
+                recent.updateNote(userId, tag, req.getParameter("note"));
+            } catch (AppException ignored) {
             }
-        } catch (com.brawlstats.exception.AppException ignored) {
         }
         resp.sendRedirect(req.getContextPath() + "/index");
     }
