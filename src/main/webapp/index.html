@@ -1,34 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BrawlStats</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<header class="topbar">
-    <a class="brand" href="index.html">BrawlStats</a>
-</header>
-
-<main class="container">
-    <section>
-        <h1>Поиск игрока по тегу</h1>
-        <form id="search-form">
-            <div class="grid" style="grid-template-columns: 1fr auto;">
-                <input class="input" id="tag-input" name="tag" placeholder="#ТЕГ" required>
-                <button class="btn" type="submit">Найти</button>
-            </div>
-        </form>
-        <div id="search-error" class="alert" hidden></div>
-    </section>
-
-    <section>
-        <h2>Недавно просмотренные</h2>
-        <div class="grid" id="recent-list"></div>
-    </section>
-</main>
-
-<script src="js/main.js"></script>
-</body>
+    <script type="module" crossorigin src="/BrawlStats/assets/index-DQl80Kjx.js"></script>
+    <link rel="stylesheet" crossorigin href="/BrawlStats/assets/index-3k6d6qWU.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
 </html>
