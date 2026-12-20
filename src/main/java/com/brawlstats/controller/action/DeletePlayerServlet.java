@@ -1,8 +1,7 @@
-package com.brawlstats.controller;
+package com.brawlstats.controller.action;
 
 import com.brawlstats.exception.AppException;
 import com.brawlstats.service.RecentService;
-import com.brawlstats.util.Sessions;
 import com.brawlstats.util.Tags;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,8 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet("/note")
-public class NoteServlet extends HttpServlet {
+@WebServlet("/delete-player")
+public class DeletePlayerServlet extends HttpServlet {
     private RecentService recent;
 
     @Override
@@ -23,13 +22,10 @@ public class NoteServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Long userId = Sessions.userId(req);
-        if (userId != null) {
-            try {
-                String tag = Tags.normalize(req.getParameter("tag"));
-                recent.updateNote(userId, tag, req.getParameter("note"));
-            } catch (AppException ignored) {
-            }
+        try {
+            String tag = Tags.normalize(req.getParameter("tag"));
+            recent.remove(req, resp, tag);
+        } catch (AppException ignored) {
         }
         resp.sendRedirect(req.getContextPath() + "/index");
     }

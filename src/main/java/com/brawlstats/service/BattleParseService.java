@@ -4,12 +4,14 @@ import com.brawlstats.model.PlayerBattle;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class BattleParseService {
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSS");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSSX");
 
     private BattleParseService() {}
 
@@ -29,7 +31,9 @@ public final class BattleParseService {
     private static PlayerBattle parseOne(String tag, JsonNode item) {
         String timeText = text(item, "battleTime");
         if (timeText == null) return null;
-        var time = LocalDateTime.parse(timeText, TIME);
+        LocalDateTime time = OffsetDateTime.parse(timeText, TIME)
+                .atZoneSameInstant(ZoneId.of("Europe/Moscow"))
+                .toLocalDateTime();
 
         JsonNode battle = item.path("battle");
         JsonNode event = item.path("event");

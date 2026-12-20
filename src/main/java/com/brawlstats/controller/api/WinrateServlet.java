@@ -1,20 +1,21 @@
-package com.brawlstats.controller;
+package com.brawlstats.controller.api;
 
+import com.brawlstats.controller.ApiServlet;
 import com.brawlstats.exception.AppException;
 import com.brawlstats.model.BattleFilter;
 import com.brawlstats.repository.BattleRepository;
 import com.brawlstats.repository.PlayerRepository;
+import com.brawlstats.service.WinrateService;
 import com.brawlstats.util.Tags;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDateTime;
 
-@WebServlet("/api/battles")
-public class BattlesServlet extends ApiServlet {
+@WebServlet("/api/winrate/*")
+public class WinrateServlet extends ApiServlet {
     private BattleRepository battles;
     private PlayerRepository players;
 
@@ -34,9 +35,20 @@ public class BattlesServlet extends ApiServlet {
             if (players.findByTag(tag).isEmpty()) {
                 throw new AppException(404, "PLAYER_NOT_FOUND", "Игрок не найден");
             }
-            int limit = intParam(req, "limit", 200, 1, 1000);
-            BattleFilter filter = new BattleFilter(List.of(), List.of(), List.of(), null, limit);
-            return Map.of("battles", battles.find(tag, filter));
+            if ("/options".equals(req.getPathInfo())) {
+                return battles.getFilterOptions(tag);
+            }
+            int days = intParam(req, "days", 0, 0, 3650);
+            LocalDateTime since = days > 0 ? LocalDateTime.now().minusDays(days) : null;
+
+            BattleFilter filter = new BattleFilter(
+                    csv(req, "types"),
+                    csv(req, "modes"),
+                    csv(req, "brawlers"),
+                    since,
+                    5000
+            );
+            return WinrateService.compute(battles.find(tag, filter));
         });
     }
 }

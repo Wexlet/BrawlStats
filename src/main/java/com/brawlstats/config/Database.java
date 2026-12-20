@@ -6,9 +6,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 
 public final class Database {
     private static final Logger logger = LogManager.getLogger(Database.class);
@@ -39,7 +37,7 @@ public final class Database {
 
     public static AppException error(SQLException e) {
         logger.error("Ошибка базы данных", e);
-        return new AppException(503, "DB_ERROR", "База данных сейчас недоступна. Попробуйте позже.", e);
+        return new AppException(503, "DB_ERROR", "Не удалось подключиться к базе данных.", e);
     }
 
 }

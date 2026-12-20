@@ -1,6 +1,5 @@
 package com.brawlstats.exception;
 
-/** Ошибка, которую можно показать пользователю: HTTP-статус + машинный код + текст. */
 public class AppException extends RuntimeException {
     private final int status;
     private final String code;

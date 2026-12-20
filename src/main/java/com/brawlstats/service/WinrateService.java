@@ -10,22 +10,20 @@ import java.util.TreeMap;
 
 public final class WinrateService {
     private WinrateService() {}
+    private static final int SOLO_WIN_PLACE = 3;
+    private static final int DUO_WIN_PLACE  = 1;
 
-    public static Map<String, Object> compute(List<PlayerBattle> battles, int soloRank, int duoRank) {
+    public static Map<String, Object> compute(List<PlayerBattle> battles) {
         int wins = 0, losses = 0, draws = 0;
-        boolean hasShowdown = false;
         Map<String, int[]> byMode = new LinkedHashMap<>();
         Map<String, int[]> byBrawler = new LinkedHashMap<>();
-        Map<Integer, Integer> placesSolo = new TreeMap<>();
-        Map<Integer, Integer> placesDuo = new TreeMap<>();
 
         for (PlayerBattle b : battles) {
             int outcome;
             if (b.getPlace() != null) {
-                hasShowdown = true;
-                boolean duo = b.getMode().toLowerCase(Locale.ROOT).startsWith("duo");
-                (duo ? placesDuo : placesSolo).merge(b.getPlace(), 1, Integer::sum);
-                outcome = b.getPlace() <= (duo ? duoRank : soloRank) ? 1 : 0;
+                boolean duo = isDuo(b.getMode());
+                int threshold = duo ? DUO_WIN_PLACE : SOLO_WIN_PLACE;
+                outcome = b.getPlace() <= threshold ? 1 : 0;
             } else if ("victory".equals(b.getResult())) {
                 outcome = 1;
             } else if ("defeat".equals(b.getResult())) {
@@ -51,12 +49,15 @@ public final class WinrateService {
         res.put("losses", losses);
         res.put("draws", draws);
         res.put("winrate", pct(wins, total));
-        res.put("hasShowdown", hasShowdown);
         res.put("byMode", rows(byMode, 20));
         res.put("byBrawler", rows(byBrawler, 15));
-        res.put("placesSolo", placesSolo);
-        res.put("placesDuo", placesDuo);
         return res;
+    }
+
+    private static boolean isDuo(String mode) {
+        if (mode == null) return false;
+        String m = mode.toLowerCase(Locale.ROOT);
+        return m.startsWith("duo");
     }
 
     private static void tally(Map<String, int[]> map, String key, int outcome) {

@@ -1,4 +1,4 @@
-package com.brawlstats.controller;
+package com.brawlstats.controller.action;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

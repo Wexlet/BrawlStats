@@ -53,7 +53,7 @@ public class BrawlApiService {
     }
 
     private JsonNode get(String path) {
-        if (token == null || token.isBlank() || token.startsWith("PUT_YOUR")) {
+        if (token == null || token.isBlank()) {
             throw new AppException(500, "NO_TOKEN", "На сервере не настроен токен Brawl Stars API");
         }
         if (isPaused()) {
@@ -71,7 +71,7 @@ public class BrawlApiService {
             HttpResponse<String> r = http.send(request, HttpResponse.BodyHandlers.ofString());
             switch (r.statusCode()) {
                 case 200:
-                    return Json.MAPPER.readTree(r.body());
+                    return Json.mapper.readTree(r.body());
                 case 404:
                     throw new AppException(404, "PLAYER_NOT_FOUND", "Игрок с таким тегом не найден");
                 case 429:
@@ -79,15 +79,10 @@ public class BrawlApiService {
                             .map(BrawlApiService::parseSeconds).orElse(30L);
                     pausedUntil = System.currentTimeMillis() + seconds * 1000;
                     LOG.warn("Brawl API вернул 429, пауза {} с", seconds);
-                    throw new AppException(503, "API_BUSY", "Brawl Stars API просит подождать, попробуйте через минуту");
-                case 403:
-                    LOG.error("Brawl API вернул 403: токен неверный или IP сервера не добавлен в ключ");
-                    throw new AppException(502, "API_AUTH", "Сервер не может обратиться к Brawl Stars API (проблема с токеном)");
-                case 503:
-                    throw new AppException(502, "API_MAINTENANCE", "Brawl Stars API на техническом обслуживании");
+                    throw new AppException(503, "API_BUSY", "Попробуйте через время");
                 default:
                     LOG.warn("Brawl API ответил {}: {}", r.statusCode(), r.body());
-                    throw new AppException(502, "API_ERROR", "Brawl Stars API вернул ошибку (" + r.statusCode() + ")");
+                    throw new AppException(502, "API_ERROR", "Ошибка BrawlStarsAPI " + r.statusCode());
             }
         } catch (IOException e) {
             throw new AppException(502, "API_UNAVAILABLE", "Не удалось связаться с Brawl Stars API", e);

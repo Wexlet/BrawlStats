@@ -1,26 +1,29 @@
-const tag = window.PLAYER_TAG;
+const playerTag = normalizeTag(new URLSearchParams(location.search).get('tag'));
 const state = { types: new Set(), modes: new Set() };
 
-async function init() {
-    try {
-        const res = await fetch('api/winrate/options?tag=' + encodeURIComponent(tag));
-        const opts = await res.json();
-        fillChips('types-chips', opts.types || [], state.types);
-        fillChips('modes-chips', opts.modes || [], state.modes);
-    } catch (e) {  }
+function normalizeTag(raw) {
+    if (!raw) return '';
+    return raw.trim().toUpperCase().replace(/^#/, '');
+}
 
-    document.getElementById('calc-btn').addEventListener('click', calc);
-    calc();
+async function loadOptions() {
+    const res = await fetch('api/winrate/options?tag=' + encodeURIComponent(playerTag));
+    if (!res.ok) return { types: [], modes: [] };
+    return res.json();
 }
 
 function fillChips(containerId, rows, set) {
-    const box = document.getElementById(containerId);
-    if (!box) return;
-    if (!rows.length) { box.innerHTML = '<span class="muted">Нет данных</span>'; return; }
-    box.innerHTML = rows.map(r =>
-        `<button type="button" class="chip" data-v="${r.v}">${r.v} <small>${r.c}</small></button>`).join('');
-    box.addEventListener('click', e => {
-        const btn = e.target.closest('.chip');
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (!rows.length) {
+        container.innerHTML = '<span class="muted">Нет данных</span>';
+        return;
+    }
+    container.innerHTML = rows.map(r =>
+        `<button type="button" class="chip ${set.has(r.v) ? 'active' : ''}" data-v="${r.v}">${r.v} <small>${r.c}</small></button>`
+    ).join('');
+    container.addEventListener('click', (event) => {
+        const btn = event.target.closest('.chip');
         if (!btn) return;
         const v = btn.dataset.v;
         if (set.has(v)) set.delete(v); else set.add(v);
@@ -30,16 +33,18 @@ function fillChips(containerId, rows, set) {
 
 async function calc() {
     const btn = document.getElementById('calc-btn');
+    const resultBox = document.getElementById('result');
     btn.disabled = true;
-    const q = new URLSearchParams({ tag, days: document.getElementById('days').value });
+    const q = new URLSearchParams({ tag: playerTag, days: document.getElementById('days').value });
     if (state.types.size) q.set('types', [...state.types].join(','));
     if (state.modes.size) q.set('modes', [...state.modes].join(','));
+
     try {
         const res = await fetch('api/winrate?' + q.toString());
         const data = await res.json();
         renderResult(data);
     } catch (e) {
-        document.getElementById('result').innerHTML = '<div class="alert">Ошибка запроса</div>';
+        resultBox.innerHTML = '<div class="alert">Ошибка запроса</div>';
     } finally {
         btn.disabled = false;
     }
@@ -52,7 +57,8 @@ function renderResult(r) {
         return;
     }
     const rows = (list) => (list || []).map(x =>
-        `<tr><td>${x.name}</td><td>${x.games}</td><td>${x.wins}</td><td>${x.winrate}%</td></tr>`).join('');
+        `<tr><td>${x.name}</td><td>${x.games}</td><td>${x.wins}</td><td>${x.winrate}%</td></tr>`
+    ).join('');
 
     box.innerHTML = `
         <div class="card">
@@ -75,4 +81,26 @@ function renderResult(r) {
         </div>`;
 }
 
-init();
+async function init() {
+    const errorBox = document.getElementById('page-error');
+    if (!playerTag) {
+        errorBox.textContent = 'Тег не указан';
+        errorBox.hidden = false;
+        return;
+    }
+
+    document.getElementById('back-link').href = 'player.html?tag=' + encodeURIComponent(playerTag);
+
+    try {
+        const opts = await loadOptions();
+        fillChips('types-chips', opts.types || [], state.types);
+        fillChips('modes-chips', opts.modes || [], state.modes);
+    } catch (e) {
+    }
+
+    document.getElementById('calc-btn').addEventListener('click', calc);
+
+    calc();
+}
+
+document.addEventListener('DOMContentLoaded', init);

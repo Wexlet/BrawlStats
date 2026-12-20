@@ -4,7 +4,6 @@ import com.brawlstats.exception.AppException;
 import com.brawlstats.model.Player;
 import com.brawlstats.repository.BattleRepository;
 import com.brawlstats.repository.PlayerRepository;
-import com.brawlstats.util.IpLimiter;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +16,6 @@ public class PlayerService {
     private final PlayerRepository players;
     private final BattleRepository battles;
     private final BrawlApiService api;
-    private final IpLimiter newPlayerLimiter = new IpLimiter(10, 60_000);
     private final Object[] locks = new Object[64];
 
     public PlayerService(PlayerRepository players, BattleRepository battles, BrawlApiService api) {
@@ -27,14 +25,10 @@ public class PlayerService {
         for (int i = 0; i < locks.length; i++) locks[i] = new Object();
     }
 
-    public Player getOrFetch(String tag, String clientIp) {
+    public Player getOrFetch(String tag) {
         Optional<Player> found = players.findByTag(tag);
         if (found.isPresent()) return found.get();
 
-        if (!newPlayerLimiter.tryAcquire(clientIp)) {
-            throw new AppException(429, "TOO_MANY_REQUESTS",
-                    "Слишком много поисков новых игроков");
-        }
 
         synchronized (locks[Math.floorMod(tag.hashCode(), locks.length)]) {
             found = players.findByTag(tag);
@@ -51,16 +45,20 @@ public class PlayerService {
         }
     }
 
-    public Player openPlayer(String tag, String clientIp) {
-        Player p = getOrFetch(tag, clientIp);
+    public Player openPlayer(String tag) {
+        Player p = getOrFetch(tag);
         players.updateLastVisit(tag);
         return p;
     }
 
     public Player refresh(String tag) {
+        LOG.info("refresh start #{}", tag);
         Player fresh = fromJson(tag, api.fetchPlayer(tag));
+        LOG.info("fetched player #{}", tag);
         players.insertPlayer(fresh);
+        LOG.info("inserted player #{}", tag);
         importBattles(tag);
+        LOG.info("imported battles #{}", tag);
         return players.findByTag(tag).orElse(fresh);
     }
 

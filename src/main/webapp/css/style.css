@@ -92,6 +92,7 @@ img.avatar {
     height: 60px;
     object-fit: contain;
     background: var(--card);
+    border-radius: 8px;
 }
 
 .table { width: 100%; border-collapse: collapse; }
@@ -147,3 +148,52 @@ section { margin-bottom: 32px; }
 .hidden { display: none; }
 .back { color: var(--muted); text-decoration: none; font-size: 14px; }
 .back:hover { color: var(--accent); }
+
+.footer {
+    padding: 24px 0;
+    color: #888;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+}
+
+.grid-search {
+    grid-template-columns: 1fr auto;
+}
+
+.player-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+}
+.player-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.player-card-name {
+    color: var(--text);
+    font-size: 1.1em;
+}
+.player-card-tag {
+    font-size: 0.9em;
+}
+
+.player-header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.player-header-info {
+    flex: 1;
+}
+.player-title {
+    margin: 0;
+}
+.player-actions {
+    display: flex;
+    gap: 8px;
+}

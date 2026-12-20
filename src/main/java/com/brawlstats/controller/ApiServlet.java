@@ -2,7 +2,6 @@ package com.brawlstats.controller;
 
 import com.brawlstats.exception.AppException;
 import com.brawlstats.util.Json;
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public abstract class ApiServlet extends HttpServlet {
-    private static final Logger LOG = LogManager.getLogger(ApiServlet.class);
+    private static final Logger log = LogManager.getLogger(ApiServlet.class);
 
     @FunctionalInterface
     protected interface Handler {
@@ -35,25 +34,12 @@ public abstract class ApiServlet extends HttpServlet {
             status = e.getStatus();
             body = Map.of("error", Map.of("code", e.getCode(), "message", e.getMessage()));
         } catch (Exception e) {
-            LOG.error("Необработанная ошибка", e);
+            log.error("Необработанная ошибка", e);
             status = 500;
             body = Map.of("error", Map.of("code", "INTERNAL", "message", "Внутренняя ошибка сервера"));
         }
         resp.setStatus(status);
-        resp.getWriter().write(Json.MAPPER.writeValueAsString(body));
-    }
-
-    protected JsonNode readJson(HttpServletRequest req) {
-        String ct = req.getContentType();
-        if (ct == null || !ct.toLowerCase().startsWith("application/json")) {
-            throw new AppException(415, "BAD_CONTENT_TYPE", "Ожидается application/json");
-        }
-        try {
-            req.setCharacterEncoding("UTF-8");
-            return Json.MAPPER.readTree(req.getReader());
-        } catch (IOException e) {
-            throw new AppException(400, "BAD_JSON", "Некорректный JSON");
-        }
+        resp.getWriter().write(Json.mapper.writeValueAsString(body));
     }
 
     protected int intParam(HttpServletRequest req, String name, int def, int min, int max) {

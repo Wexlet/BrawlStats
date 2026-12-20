@@ -47,3 +47,5 @@ CREATE TABLE user_players (
     last_viewed TIMESTAMP NOT NULL DEFAULT NOW(),
     PRIMARY KEY (user_id, player_tag)
 );
+
+ALTER TABLE user_players ADD COLUMN note TEXT;

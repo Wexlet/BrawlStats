@@ -9,7 +9,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class UserRepository {
 
@@ -31,7 +33,7 @@ public class UserRepository {
         }
     }
 
-    public User findByUsername(String username) {
+    public User findUserByUsername(String username) {
         String sql = "SELECT id, username, password_hash FROM users WHERE LOWER(username) = LOWER(?)";
         try (Connection con = Database.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -59,7 +61,6 @@ public class UserRepository {
         exec(sql, userId, tag);
     }
 
-    /** UPDATE: заметка к отслеживаемому игроку. */
     public void updateNote(long userId, String tag, String note) {
         String sql = "UPDATE user_players SET note = ? WHERE user_id = ? AND player_tag = ?";
         try (Connection con = Database.getConnection();
@@ -77,7 +78,6 @@ public class UserRepository {
         }
     }
 
-    /** DELETE: убрать игрока из отслеживаемых. */
     public void removePlayer(long userId, String tag) {
         exec("DELETE FROM user_players WHERE user_id = ? AND player_tag = ?", userId, tag);
     }
@@ -98,9 +98,8 @@ public class UserRepository {
         }
     }
 
-    /** READ: заметки по списку тегов (для отображения в «недавних»). */
-    public java.util.Map<String, String> notesByTags(long userId, List<String> tags) {
-        java.util.Map<String, String> out = new java.util.HashMap<>();
+    public Map<String, String> notesByTags(long userId, List<String> tags) {
+        Map<String, String> out = new HashMap<>();
         if (tags.isEmpty()) return out;
         String sql = "SELECT player_tag, note FROM user_players WHERE user_id = ? AND player_tag = ANY(?)";
         try (Connection con = Database.getConnection();

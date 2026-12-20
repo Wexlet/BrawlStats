@@ -29,7 +29,7 @@ public class AuthService {
     }
 
     public User login(String username, String password) {
-        User u = (username == null || password == null) ? null : users.findByUsername(username);
+        User u = (username == null || password == null) ? null : users.findUserByUsername(username);
         if (u == null || !Passwords.verify(password, u.getPasswordHash())) {
             throw new AppException(401, "WRONG_PASSWORD_OR_USERNAME", "Неверный логин или пароль");
         }
